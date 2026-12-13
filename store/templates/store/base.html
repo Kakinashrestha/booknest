@@ -1,0 +1,277 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}BookNest | Academic Bookstore{% endblock %}</title>
+
+    <!-- Bootstrap 5.3 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <style>
+        :root {
+            --navy: #142B4A;
+            --navy-dark: #0B1D33;
+            --gold: #DDAA45;
+            --light-bg: #F5F7FA;
+        }
+
+        body {
+            background-color: var(--light-bg);
+            font-family: Arial, sans-serif;
+            color: #333;
+        }
+
+        .navbar {
+            background-color: var(--navy);
+        }
+
+        .navbar-brand {
+            font-size: 1.6rem;
+            font-weight: bold;
+            color: white !important;
+        }
+
+        .navbar .nav-link {
+            color: white !important;
+            transition: color 0.2s ease;
+        }
+
+        .navbar .nav-link:hover {
+            color: var(--gold) !important;
+        }
+
+        .btn-booknest {
+            background-color: var(--navy);
+            color: white;
+            border: none;
+        }
+
+        .btn-booknest:hover {
+            background-color: var(--navy-dark);
+            color: white;
+        }
+
+        .section-title {
+            color: var(--navy);
+            font-weight: bold;
+        }
+
+        .book-card {
+            border: none;
+            border-radius: 12px;
+            overflow: hidden;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            height: 100%;
+        }
+
+        .book-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .book-cover-placeholder {
+            height: 210px;
+            background-color: #E9EEF5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--navy);
+            font-size: 3rem;
+        }
+
+        .site-footer {
+            background-color: var(--navy-dark);
+            color: white;
+            margin-top: 60px;
+            padding: 30px 0;
+        }
+
+        .site-footer p {
+            margin-bottom: 5px;
+        }
+    </style>
+
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+
+    <!-- Navigation Bar -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+
+            <a class="navbar-brand" href="{% url 'store:home' %}">
+                <i class="bi bi-book-half"></i> BookNest
+            </a>
+
+            <button class="navbar-toggler"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#mainNavbar"
+                    aria-controls="mainNavbar"
+                    aria-expanded="false"
+                    aria-label="Toggle navigation">
+
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="mainNavbar">
+
+                <ul class="navbar-nav ms-auto align-items-lg-center">
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'store:home' %}">
+                            Home
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'store:book_list' %}">
+                            Browse Books
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">
+                            Sell Your Book
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">
+                            Contact
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">
+                            <i class="bi bi-cart3"></i>
+                            Cart
+
+                            {% if user.is_authenticated %}
+                                <span class="badge bg-warning text-dark">
+                                    {{ cart_count|default:0 }}
+                                </span>
+                            {% endif %}
+                        </a>
+                    </li>
+
+                {% if user.is_authenticated %}
+
+                    <li class="nav-item">
+                        <span class="nav-link">
+                            <i class="bi bi-person-circle"></i>
+                            Hi, {{ user.username }}
+                        </span>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="btn btn-outline-light btn-sm ms-lg-2"
+                        href="{% url 'logout' %}">
+                            <i class="bi bi-box-arrow-right"></i>
+                            Logout
+                        </a>
+                    </li>
+
+                {% else %}
+
+                    <li class="nav-item">
+                        <a class="btn btn-outline-light btn-sm ms-lg-2"
+                        href="{% url 'login' %}">
+                            Login
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="btn btn-warning btn-sm ms-lg-2"
+                        href="{% url 'register' %}">
+                            Register
+                        </a>
+                    </li>
+
+                {% endif %}
+
+
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+
+    <!-- Django Messages -->
+    <div class="container mt-3">
+
+        {% if messages %}
+
+            {% for message in messages %}
+
+                <div class="alert
+                    {% if message.tags == 'error' %}
+                        alert-danger
+                    {% else %}
+                        alert-{{ message.tags|default:'info' }}
+                    {% endif %}
+                    alert-dismissible fade show"
+                     role="alert">
+
+                    {{ message }}
+
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="alert"
+                            aria-label="Close">
+                    </button>
+
+                </div>
+
+            {% endfor %}
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- Main Page Content -->
+    <main>
+
+        {% block content %}
+        {% endblock %}
+
+    </main>
+
+
+    <!-- Footer -->
+    <footer class="site-footer">
+
+        <div class="container text-center">
+
+            <h5 class="fw-bold">
+                <i class="bi bi-book-half"></i> BookNest
+            </h5>
+
+            <p>
+                New and Used +2 & Bachelor's Academic Books in Nepal.
+            </p>
+
+            <p class="small text-secondary mt-3">
+                © {% now "Y" %} BookNest. All rights reserved.
+            </p>
+
+        </div>
+
+    </footer>
+
+
+    <!-- Bootstrap JavaScript -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    {% block extra_js %}{% endblock %}
+
+</body>
+</html>

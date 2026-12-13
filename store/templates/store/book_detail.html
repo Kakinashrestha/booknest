@@ -1,0 +1,306 @@
+
+{% extends 'store/base.html' %}
+
+{% block title %}{{ book.title }} | BookNest{% endblock %}
+
+{% block content %}
+
+<div class="container py-5">
+
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item">
+                <a href="{% url 'store:home' %}">Home</a>
+            </li>
+
+            <li class="breadcrumb-item">
+                <a href="{% url 'store:book_list' %}">Books</a>
+            </li>
+
+            <li class="breadcrumb-item active" aria-current="page">
+                {{ book.title }}
+            </li>
+        </ol>
+    </nav>
+
+
+    <!-- Book Details -->
+    <div class="card border-0 shadow-sm rounded-4">
+
+        <div class="card-body p-4">
+
+            <div class="row g-5">
+
+                <!-- Book Cover -->
+                <div class="col-md-5">
+
+                    {% if book.cover_image %}
+
+                        <img
+                            src="{{ book.cover_image.url }}"
+                            alt="{{ book.title }}"
+                            class="img-fluid rounded-3 w-100"
+                            style="max-height: 450px; object-fit: contain; background: #E9EEF5;"
+                        >
+
+                    {% else %}
+
+                        <div class="book-cover-placeholder rounded-3"
+                             style="height: 400px;">
+
+                            <i class="bi bi-book"></i>
+
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+
+                <!-- Book Information -->
+                <div class="col-md-7">
+
+                    <span class="badge bg-primary mb-3">
+                        {{ book.get_level_display }}
+                    </span>
+
+                    <h1 class="fw-bold section-title mb-2">
+                        {{ book.title }}
+                    </h1>
+
+                    <p class="text-muted fs-5">
+                        By {{ book.author }}
+                    </p>
+
+
+                    <!-- Condition Badge -->
+                    {% if book.condition == 'NEW' %}
+
+                        <span class="badge bg-success fs-6">
+                            <i class="bi bi-stars"></i> New
+                        </span>
+
+                    {% else %}
+
+                        <span class="badge bg-info text-dark fs-6">
+                            <i class="bi bi-book"></i> Used
+                        </span>
+
+                    {% endif %}
+
+
+                    <!-- Detailed Condition -->
+                    <p class="text-muted mt-2">
+                        Condition: {{ book.get_condition_display }}
+                    </p>
+
+
+                    <!-- Price -->
+                    <div class="my-4">
+
+                        <h2 class="fw-bold text-primary">
+                            Rs. {{ book.price }}
+                        </h2>
+
+                        {% if book.original_mrp > book.price %}
+
+                            <p class="mb-2">
+
+                                <span class="text-muted text-decoration-line-through">
+                                    Rs. {{ book.original_mrp }}
+                                </span>
+
+                                <span class="badge bg-danger ms-2">
+                                    Save Rs. {{ savings }}
+                                </span>
+
+                            </p>
+
+                            <p class="text-success fw-semibold">
+                                <i class="bi bi-tag-fill"></i>
+                                {{ book.discount_percentage }}% Discount
+                            </p>
+
+                        {% endif %}
+
+                    </div>
+
+
+                    <!-- Stock Status -->
+                    {% if book.stock > 0 %}
+
+                        <span class="badge bg-success fs-6">
+                            <i class="bi bi-check-circle"></i>
+                            In Stock ({{ book.stock }} available)
+                        </span>
+
+                    {% else %}
+
+                        <span class="badge bg-danger fs-6">
+                            Out of Stock
+                        </span>
+
+                    {% endif %}
+
+
+                    <!-- Book Information -->
+                    <div class="mt-4">
+
+                        {% if book.program_or_grade %}
+                            <p>
+                                <strong>Program / Grade:</strong>
+                                {{ book.program_or_grade }}
+                            </p>
+                        {% endif %}
+
+                        {% if book.isbn %}
+                            <p>
+                                <strong>ISBN:</strong>
+                                {{ book.isbn }}
+                            </p>
+                        {% endif %}
+
+                    </div>
+
+
+                    <!-- Add to Cart Placeholder -->
+                    <div class="mt-4">
+
+                        <button class="btn btn-booknest btn-lg"
+                                type="button"
+                                disabled>
+
+                            <i class="bi bi-cart-plus"></i>
+                            Add to Cart (Coming Soon)
+
+                        </button>
+
+                        <p class="text-muted small mt-2">
+                            Shopping cart functionality will be added in a later step.
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- Book Description -->
+            <hr class="my-5">
+
+            <h4 class="section-title mb-3">
+                About This Book
+            </h4>
+
+            {% if book.description %}
+
+                <p class="text-muted" style="white-space: pre-line;">
+                    {{ book.description }}
+                </p>
+
+            {% else %}
+
+                <p class="text-muted">
+                    No description available for this book.
+                </p>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+
+    <!-- Smart Recommender -->
+    <section class="mt-5">
+
+        <div class="mb-4">
+
+            <h3 class="section-title">
+                <i class="bi bi-stars"></i>
+                Smart Recommendations
+            </h3>
+
+            <p class="text-muted">
+                You might also be interested in these books.
+            </p>
+
+        </div>
+
+
+        <div class="row g-4">
+
+            {% for related in related_books %}
+
+                <div class="col-6 col-md-4 col-lg-3">
+
+                    <div class="card book-card shadow-sm">
+
+                        <!-- Related Book Image -->
+                        {% if related.cover_image %}
+
+                            <img
+                                src="{{ related.cover_image.url }}"
+                                class="card-img-top"
+                                alt="{{ related.title }}"
+                                style="height: 190px; object-fit: contain; background: #E9EEF5;"
+                            >
+
+                        {% else %}
+
+                            <div class="book-cover-placeholder">
+                                <i class="bi bi-book"></i>
+                            </div>
+
+                        {% endif %}
+
+
+                        <!-- Related Book Information -->
+                        <div class="card-body d-flex flex-column">
+
+                            <h6 class="fw-bold">
+                                {{ related.title }}
+                            </h6>
+
+                            <p class="text-muted small">
+                                {{ related.author }}
+                            </p>
+
+                            <h5 class="fw-bold text-primary mt-auto">
+                                Rs. {{ related.price }}
+                            </h5>
+
+                            <a
+                                href="{% url 'store:book_detail' related.pk %}"
+                                class="btn btn-booknest w-100"
+                            >
+                                View Details
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            {% empty %}
+
+                <div class="col-12">
+
+                    <div class="alert alert-light border text-center">
+                        No related books available at the moment.
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}

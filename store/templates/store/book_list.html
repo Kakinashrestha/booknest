@@ -1,0 +1,260 @@
+
+{% extends 'store/base.html' %}
+
+{% block title %}Browse Books | BookNest{% endblock %}
+
+{% block content %}
+
+<div class="container py-5">
+
+    <!-- Page Heading -->
+    <div class="mb-4">
+        <h2 class="section-title">Browse Academic Books</h2>
+        <p class="text-muted">
+            Find affordable new and pre-owned academic textbooks.
+        </p>
+    </div>
+
+
+    <!-- Search and Filter Form -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body">
+
+            <form method="GET" action="{% url 'store:book_list' %}">
+
+                <div class="row g-3">
+
+                    <!-- Search -->
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">
+                            Search Books
+                        </label>
+
+                        <input
+                            type="text"
+                            name="q"
+                            class="form-control"
+                            placeholder="Search title, author or program..."
+                            value="{{ search_query }}"
+                        >
+                    </div>
+
+
+                    <!-- Academic Level -->
+                    <div class="col-md-2">
+                        <label class="form-label fw-semibold">
+                            Academic Level
+                        </label>
+
+                        <select name="level" class="form-select">
+
+                            <option value="">All Levels</option>
+
+                            <option value="PLUS_TWO"
+                                {% if selected_level == 'PLUS_TWO' %}selected{% endif %}>
+                                +2
+                            </option>
+
+                            <option value="BACHELOR"
+                                {% if selected_level == 'BACHELOR' %}selected{% endif %}>
+                                Bachelor's
+                            </option>
+
+                            <option value="GENERAL"
+                                {% if selected_level == 'GENERAL' %}selected{% endif %}>
+                                General
+                            </option>
+
+                        </select>
+                    </div>
+
+
+                    <!-- Book Condition -->
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold">
+                            Book Condition
+                        </label>
+
+                        <select name="condition" class="form-select">
+
+                            <option value="">All Conditions</option>
+
+                            <option value="NEW"
+                                {% if selected_condition == 'NEW' %}selected{% endif %}>
+                                New
+                            </option>
+
+                            <option value="USED_LIKE_NEW"
+                                {% if selected_condition == 'USED_LIKE_NEW' %}selected{% endif %}>
+                                Used - Like New
+                            </option>
+
+                            <option value="USED_GOOD"
+                                {% if selected_condition == 'USED_GOOD' %}selected{% endif %}>
+                                Used - Good
+                            </option>
+
+                        </select>
+                    </div>
+
+
+                    <!-- Sorting -->
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold">
+                            Sort By
+                        </label>
+
+                        <select name="sort" class="form-select">
+
+                            <option value="newest"
+                                {% if sort_by == 'newest' %}selected{% endif %}>
+                                Newest First
+                            </option>
+
+                            <option value="price_asc"
+                                {% if sort_by == 'price_asc' %}selected{% endif %}>
+                                Price: Low to High
+                            </option>
+
+                            <option value="price_desc"
+                                {% if sort_by == 'price_desc' %}selected{% endif %}>
+                                Price: High to Low
+                            </option>
+
+                        </select>
+                    </div>
+
+
+                    <!-- Buttons -->
+                    <div class="col-12 d-flex gap-2">
+
+                        <button type="submit" class="btn btn-booknest">
+                            <i class="bi bi-search"></i>
+                            Search & Filter
+                        </button>
+
+                        <a href="{% url 'store:book_list' %}"
+                           class="btn btn-outline-secondary">
+                            Clear Filters
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+
+    <!-- Results Heading -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+
+        <h5 class="fw-bold mb-0">
+            Available Books
+        </h5>
+
+        <span class="text-muted">
+            {{ books|length }} book(s) found
+        </span>
+
+    </div>
+
+
+    <!-- Book Grid -->
+    <div class="row g-4">
+
+        {% for book in books %}
+
+            <div class="col-6 col-md-4 col-lg-3">
+
+                <div class="card book-card shadow-sm">
+
+                    <!-- Book Image -->
+                    {% if book.cover_image %}
+
+                        <img
+                            src="{{ book.cover_image.url }}"
+                            class="card-img-top"
+                            alt="{{ book.title }}"
+                            style="height: 210px; object-fit: contain; background: #E9EEF5;"
+                        >
+
+                    {% else %}
+
+                        <div class="book-cover-placeholder">
+                            <i class="bi bi-book"></i>
+                        </div>
+
+                    {% endif %}
+
+
+                    <!-- Book Details -->
+                    <div class="card-body d-flex flex-column">
+
+                        <h6 class="fw-bold">
+                            {{ book.title }}
+                        </h6>
+
+                        <p class="text-muted small mb-2">
+                            {{ book.author }}
+                        </p>
+
+                        <span class="badge bg-secondary align-self-start mb-2">
+                            {{ book.get_condition_display }}
+                        </span>
+
+                        <p class="small text-muted mb-2">
+                            {{ book.get_level_display }}
+                        </p>
+
+                        <div class="mt-auto">
+
+                            <h5 class="fw-bold text-primary">
+                                Rs. {{ book.price }}
+                            </h5>
+
+                            <a
+                                href="{% url 'store:book_detail' book.pk %}"
+                                class="btn btn-booknest w-100"
+                            >
+                                View Details
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        {% empty %}
+
+            <div class="col-12 text-center py-5">
+
+                <i class="bi bi-search"
+                   style="font-size: 50px; color: #142B4A;">
+                </i>
+
+                <h5 class="mt-3">No Books Found</h5>
+
+                <p class="text-muted">
+                    Try changing your search or filter options.
+                </p>
+
+                <a href="{% url 'store:book_list' %}"
+                   class="btn btn-booknest">
+                    View All Books
+                </a>
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %}
